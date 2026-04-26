@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kits Amakha Paris</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0d0d1a; color: #fff; padding: 24px 4%; }
+
+    h1 { font-size: 1.6rem; margin-bottom: 20px; }
+    h1 span { color: #c9a84c; }
+
+    /* KIT SELECT */
+    .kit-select-wrap { margin-bottom: 24px; }
+    .kit-select-wrap label { display: block; margin-bottom: 8px; color: #aaa; font-size: .9rem; }
+    select {
+      width: 100%; padding: 12px 16px;
+      background: #1a1a2e; color: #fff;
+      border: 1px solid #333; border-radius: 10px;
+      font-size: 1rem; cursor: pointer;
+    }
+
+    /* PROGRESSO */
+    .progress-bar-wrap { margin-bottom: 20px; }
+    .progress-label { font-size: .85rem; color: #aaa; margin-bottom: 6px; }
+    .progress-bar { height: 8px; background: #1a1a2e; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #c9a84c; border-radius: 4px; transition: width .3s; }
+
+    /* BUSCA E FILTROS */
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    input[type="text"] {
+      flex: 1; min-width: 200px; padding: 10px 14px;
+      background: #1a1a2e; color: #fff;
+      border: 1px solid #333; border-radius: 10px; font-size: .95rem;
+    }
+    .filter-btn {
+      padding: 8px 18px; border-radius: 50px; border: 1px solid #333;
+      background: transparent; color: #aaa; cursor: pointer; font-size: .85rem;
+      transition: all .2s;
+    }
+    .filter-btn.active { background: #c9a84c; color: #0d0d1a; border-color: #c9a84c; font-weight: 700; }
+
+    /* GRID DE PERFUMES */
+    .perfumes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .perfume-card {
+      background: #1a1a2e;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 10px 14px;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+      text-align: center;
+    }
+    .perfume-card:hover { border-color: #c9a84c44; transform: translateY(-2px); }
+    .perfume-card.selected { border-color: #c9a84c; background: #1e1a10; }
+    .perfume-card .perfume-img {
+      width: 100%; aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #111;
+    }
+    .perfume-card .perfume-img-placeholder {
+      width: 100%; aspect-ratio: 1/1;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #1a1a2e, #0d0d1a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+    }
+    .perfume-card .cat-badge {
+      font-size: .65rem; padding: 2px 8px; border-radius: 20px;
+      margin-bottom: 6px; display: inline-block;
+    }
+    .cat-masculino  { background: #1a3a5c; color: #5ba3d9; }
+    .cat-feminino   { background: #3a1a3a; color: #d95ba3; }
+    .cat-unissex    { background: #1a3a2a; color: #5bd99a; }
+    .cat-infantil   { background: #3a3a1a; color: #d9c95b; }
+    .perfume-card .nome { font-size: .78rem; line-height: 1.3; }
+    .perfume-card .qty-ctrl {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .perfume-card.selected .qty-ctrl { display: flex; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: none; background: #c9a84c; color: #0d0d1a;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .qty-num { font-size: .95rem; font-weight: 700; min-width: 20px; text-align: center; }
+
+    /* SELECIONADOS */
+    .selected-list {
+      background: #111122; border-radius: 12px;
+      padding: 16px; margin-bottom: 20px;
+    }
+    .selected-list h3 { font-size: .95rem; color: #c9a84c; margin-bottom: 10px; }
+    .selected-list ul { list-style: none; }
+    .selected-list li { font-size: .85rem; color: #ccc; padding: 4px 0; border-bottom: 1px solid #1a1a2e; }
+    .selected-list li:last-child { border-bottom: none; }
+
+    /* FORMULÁRIO */
+    .form-section { margin-bottom: 20px; }
+    .form-section h3 { font-size: 1rem; color: #c9a84c; margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid.single { grid-template-columns: 1fr; }
+    input[type="text"], input[type="tel"] {
+      width: 100%; padding: 10px 14px;
+      background: #1a1a2e; color: #fff;
+      border: 1px solid #333; border-radius: 10px; font-size: .95rem;
+    }
+
+    /* RESUMO */
+    .resumo {
+      background: #1a1a2e; border-radius: 12px;
+      padding: 16px; margin-bottom: 20px;
+    }
+    .resumo-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: .9rem; color: #aaa; }
+    .resumo-row.total { color: #fff; font-weight: 700; font-size: 1.1rem; border-top: 1px solid #333; margin-top: 6px; padding-top: 10px; }
+
+    /* BOTÃO WHATSAPP */
+    .btn-whats {
+      width: 100%; padding: 16px;
+      background: #25d366; color: #fff;
+      border: none; border-radius: 12px;
+      font-size: 1.1rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+    }
+    .btn-whats:disabled { background: #333; color: #666; cursor: not-allowed; }
+    .btn-whats:not(:disabled):hover { background: #1ebe5d; transform: translateY(-2px); }
+
+    .btn-limpar {
+      width: 100%; padding: 12px;
+      background: #c0392b; color: #fff;
+      border: none; border-radius: 12px;
+      font-size: .95rem; cursor: pointer; margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .perfumes-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Escolha seu <span>Kit Amakha Paris</span></h1>
+
+  <!-- KIT -->
+  <div class="kit-select-wrap">
+    <label>Selecione o tamanho do kit:</label>
+    <select id="kit">
+      {% for qtd, preco in kits|dictsort %}
+      <option value="{{ qtd }}" data-preco="{{ preco }}">Kit {{ qtd }} perfumes — R$ {{ "%.2f"|format(preco) }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- PROGRESSO -->
+  <div class="progress-bar-wrap">
+    <div class="progress-label">Selecionados: <span id="qtd-sel">0</span> / <span id="qtd-max">2</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- BUSCA E FILTROS -->
+  <div class="filters">
+    <input type="text" id="busca" placeholder="Buscar perfume..." oninput="filtrar()" />
+    <button class="filter-btn active" onclick="setFiltro('todos', this)">Todos</button>
+    <button class="filter-btn" onclick="setFiltro('masculino', this)">Masculino</button>
+    <button class="filter-btn" onclick="setFiltro('feminino', this)">Feminino</button>
+    <button class="filter-btn" onclick="setFiltro('unissex', this)">Unissex</button>
+    <button class="filter-btn" onclick="setFiltro('infantil', this)">Infantil</button>
+  </div>
+
+  <!-- GRID -->
+  <div class="perfumes-grid" id="perfumes-grid"></div>
+
+  <!-- SELECIONADOS -->
+  <div class="selected-list">
+    <h3>🛒 Perfumes selecionados</h3>
+    <ul id="lista-selecionados"><li style="color:#555">Nenhum perfume selecionado ainda.</li></ul>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <div class="form-section">
+    <h3>👤 Dados do Cliente</h3>
+    <div class="form-grid">
+      <input type="text" id="cliente_nome" placeholder="Seu nome completo" />
+      <input type="tel"  id="cliente_tel"  placeholder="WhatsApp (somente números)" />
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>📍 Endereço de Entrega</h3>
+    <div class="form-grid single">
+      <input type="text" id="cep"    placeholder="CEP (somente números)" oninput="buscarCep()" maxlength="8" />
+    </div>
+    <div class="form-grid" style="margin-top:10px">
+      <input type="text" id="rua"    placeholder="Rua" />
+      <input type="text" id="numero" placeholder="Número" />
+      <input type="text" id="bairro" placeholder="Bairro" />
+      <input type="text" id="cidade" placeholder="Cidade" />
+      <input type="text" id="uf"     placeholder="UF" maxlength="2" />
+      <input type="text" id="complemento" placeholder="Complemento (opcional)" />
+    </div>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="resumo">
+    <div class="resumo-row"><span>Kit selecionado</span><span id="res-kit">—</span></div>
+    <div class="resumo-row"><span>Frete</span><span>A combinar via WhatsApp</span></div>
+    <div class="resumo-row total"><span>Total do kit</span><span id="res-total">R$ 0,00</span></div>
+  </div>
+
+  <p style="font-size:.8rem;color:#666;margin-bottom:16px;text-align:center">
+    📦 Entrega: será combinada e confirmada após o pedido, via atendimento no WhatsApp.
+  </p>
+
+  <button class="btn-limpar" onclick="limparSelecao()">🗑️ Limpar seleção de perfumes</button>
+  <button class="btn-whats" id="btnWhats" disabled onclick="finalizarPedido()">
+    Selecione perfumes para continuar
+  </button>
+
+  <script>
+    const WHATSAPP = "{{ whatsapp }}";
+    let perfumes = [];
+    let selecionados = {}; // { id: { nome, categoria, quantidade } }
+    let filtroAtivo = "todos";
+
+    // Carrega perfumes da API
+    fetch("/api/perfumes")
+      .then(r => r.json())
+      .then(data => { perfumes = data; renderGrid(); });
+
+    function getKitInfo() {
+      const sel = document.getElementById("kit");
+      const opt = sel.options[sel.selectedIndex];
+      return { qtd: parseInt(opt.value), preco: parseFloat(opt.dataset.preco) };
+    }
+
+    document.getElementById("kit").addEventListener("change", () => {
+      atualizarProgresso();
+      atualizarResumo();
+      atualizarBotao();
+    });
+
+    function setFiltro(cat, btn) {
+      filtroAtivo = cat;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderGrid();
+    }
+
+    function filtrar() { renderGrid(); }
+
+    function renderGrid() {
+      const busca = document.getElementById("busca").value.toLowerCase();
+      const grid  = document.getElementById("perfumes-grid");
+      grid.innerHTML = "";
+
+      const filtrados = perfumes.filter(p => {
+        const matchCat  = filtroAtivo === "todos" || p.categoria === filtroAtivo;
+        const matchBusca = p.nome.toLowerCase().includes(busca);
+        return matchCat && matchBusca;
+      });
+
+      filtrados.forEach(p => {
+        const sel = selecionados[p.id];
+        const qty = sel ? sel.quantidade : 0;
+        const card = document.createElement("div");
+        card.className = "perfume-card" + (sel ? " selected" : "");
+
+        // Imagem: usa local se disponível, senão URL externa, senão placeholder
+        let imgHtml = "";
+        if (p.img_local) {
+          imgHtml = `<img class="perfume-img" src="${p.img_local}" alt="${p.nome}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="perfume-img-placeholder" style="display:none">🌸</div>`;
+        } else if (p.img_url) {
+          imgHtml = `<img class="perfume-img" src="${p.img_url}" alt="${p.nome}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="perfume-img-placeholder" style="display:none">🌸</div>`;
+        } else {
+          imgHtml = `<div class="perfume-img-placeholder">🌸</div>`;
+        }
+
+        card.innerHTML = `
+          ${imgHtml}
+          <span class="cat-badge cat-${p.categoria}">${p.categoria}</span>
+          <div class="nome">${p.nome}</div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="alterarQtd(${p.id}, -1, event)">−</button>
+            <span class="qty-num">${qty}</span>
+            <button class="qty-btn" onclick="alterarQtd(${p.id}, +1, event)">+</button>
+          </div>
+        `;
+        card.addEventListener("click", () => togglePerfume(p));
+        grid.appendChild(card);
+      });
+    }
+
+    function togglePerfume(p) {
+      if (selecionados[p.id]) {
+        delete selecionados[p.id];
+      } else {
+        const { qtd } = getKitInfo();
+        const totalSel = Object.values(selecionados).reduce((a, v) => a + v.quantidade, 0);
+        if (totalSel >= qtd) {
+          alert(`Você já selecionou ${qtd} perfumes para este kit.`);
+          return;
+        }
+        selecionados[p.id] = { nome: p.nome, categoria: p.categoria, quantidade: 1 };
+      }
+      renderGrid();
+      atualizarLista();
+      atualizarProgresso();
+      atualizarBotao();
+    }
+
+    function alterarQtd(id, delta, event) {
+      event.stopPropagation();
+      if (!selecionados[id]) return;
+      const { qtd } = getKitInfo();
+      const totalSel = Object.values(selecionados).reduce((a, v) => a + v.quantidade, 0);
+      const nova = selecionados[id].quantidade + delta;
+
+      if (nova <= 0) { delete selecionados[id]; }
+      else if (delta > 0 && totalSel >= qtd) {
+        alert(`Limite de ${qtd} perfumes atingido.`); return;
+      } else { selecionados[id].quantidade = nova; }
+
+      renderGrid();
+      atualizarLista();
+      atualizarProgresso();
+      atualizarBotao();
+    }
+
+    function atualizarLista() {
+      const ul = document.getElementById("lista-selecionados");
+      const itens = Object.values(selecionados);
+      if (itens.length === 0) {
+        ul.innerHTML = '<li style="color:#555">Nenhum perfume selecionado ainda.</li>';
+        return;
+      }
+      ul.innerHTML = itens.map(i =>
+        `<li>${i.nome} <span style="color:#c9a84c">(${i.categoria}) x${i.quantidade}</span></li>`
+      ).join("");
+    }
+
+    function atualizarProgresso() {
+      const { qtd } = getKitInfo();
+      const totalSel = Object.values(selecionados).reduce((a, v) => a + v.quantidade, 0);
+      document.getElementById("qtd-sel").textContent = totalSel;
+      document.getElementById("qtd-max").textContent = qtd;
+      document.getElementById("progress-fill").style.width = Math.min(100, (totalSel / qtd) * 100) + "%";
+    }
+
+    function atualizarResumo() {
+      const { qtd, preco } = getKitInfo();
+      document.getElementById("res-kit").textContent = `Kit ${qtd} perfumes`;
+      document.getElementById("res-total").textContent = `R$ ${preco.toFixed(2).replace(".", ",")}`;
+    }
+
+    function atualizarBotao() {
+      const { qtd, preco } = getKitInfo();
+      const totalSel = Object.values(selecionados).reduce((a, v) => a + v.quantidade, 0);
+      const btn = document.getElementById("btnWhats");
+      if (totalSel === qtd) {
+        btn.disabled = false;
+        btn.textContent = `✅ Finalizar no WhatsApp — R$ ${preco.toFixed(2).replace(".", ",")}`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = `Selecione ${qtd - totalSel} perfume(s) para continuar`;
+      }
+      atualizarResumo();
+    }
+
+    function limparSelecao() {
+      selecionados = {};
+      renderGrid();
+      atualizarLista();
+      atualizarProgresso();
+      atualizarBotao();
+    }
+
+    async function buscarCep() {
+      const cep = document.getElementById("cep").value.replace(/\D/g, "");
+      if (cep.length !== 8) return;
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const d = await r.json();
+        if (!d.erro) {
+          document.getElementById("rua").value    = d.logradouro || "";
+          document.getElementById("bairro").value = d.bairro || "";
+          document.getElementById("cidade").value = d.localidade || "";
+          document.getElementById("uf").value     = d.uf || "";
+        }
+      } catch(e) {}
+    }
+
+    async function finalizarPedido() {
+      const nome = document.getElementById("cliente_nome").value.trim();
+      const tel  = document.getElementById("cliente_tel").value.trim();
+      const cep  = document.getElementById("cep").value.trim();
+      const rua  = document.getElementById("rua").value.trim();
+      const num  = document.getElementById("numero").value.trim();
+      const bairro = document.getElementById("bairro").value.trim();
+      const cidade = document.getElementById("cidade").value.trim();
+      const uf     = document.getElementById("uf").value.trim();
+      const comp   = document.getElementById("complemento").value.trim();
+
+      if (!nome || !tel) { alert("Preencha seu nome e WhatsApp."); return; }
+      if (!cep || !rua || !num || !cidade || !uf) { alert("Preencha o endereço completo."); return; }
+
+      const { qtd, preco } = getKitInfo();
+      const itens = Object.values(selecionados);
+
+      // Salva pedido no banco
+      try {
+        await fetch("/api/registrar-pedido", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kit_quantidade: qtd,
+            kit_preco: preco,
+            cliente_nome: nome,
+            cliente_telefone: tel,
+            cliente_cep: cep,
+            cliente_rua: rua,
+            cliente_numero: num,
+            cliente_bairro: bairro,
+            cliente_cidade: cidade,
+            cliente_uf: uf,
+            cliente_complemento: comp,
+            frete_valor: 0,
+            frete_tipo: "",
+            valor_total: preco,
+            perfumes: itens
+          })
+        });
+      } catch(e) { console.warn("Erro ao salvar pedido:", e); }
+
+      // Monta mensagem WhatsApp
+      const lista = itens.map(i => `• ${i.nome} (${i.categoria}) x${i.quantidade}`).join("\n");
+      const msg = `*Novo Pedido — Kit Amakha Paris*\n\n` +
+        `*Kit:* ${qtd} perfumes — R$ ${preco.toFixed(2).replace(".", ",")}\n\n` +
+        `*Perfumes escolhidos:*\n${lista}\n\n` +
+        `*Cliente:* ${nome}\n*WhatsApp:* ${tel}\n\n` +
+        `*Endereço:* ${rua}, ${num}${comp ? ", " + comp : ""}\n${bairro} — ${cidade}/${uf}\nCEP: ${cep}\n\n` +
+        `_Aguardo confirmação do frete!_`;
+
+      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // Init
+    atualizarProgresso();
+    atualizarResumo();
+    atualizarBotao();
+  </script>
+
+</body>
+</html>

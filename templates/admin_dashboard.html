@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Amakha Paris</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0d0d1a; color: #fff; display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px; background: #111122; padding: 24px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+      position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar h2 { font-size: 1rem; color: #c9a84c; margin-bottom: 16px; padding-left: 8px; }
+    .nav-btn {
+      padding: 10px 14px; border-radius: 10px; border: none;
+      background: transparent; color: #aaa; cursor: pointer;
+      text-align: left; font-size: .9rem; transition: all .2s;
+    }
+    .nav-btn:hover, .nav-btn.active { background: #1a1a2e; color: #fff; }
+    .nav-btn.active { border-left: 3px solid #c9a84c; }
+    .sidebar .logout {
+      margin-top: auto; padding: 10px 14px;
+      background: #c0392b22; color: #e74c3c;
+      border-radius: 10px; border: none; cursor: pointer;
+      text-align: left; font-size: .9rem;
+    }
+
+    /* MAIN */
+    .main { margin-left: 220px; padding: 28px; flex: 1; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    h2.page-title { font-size: 1.4rem; margin-bottom: 20px; }
+    h2.page-title span { color: #c9a84c; }
+
+    /* CARDS RESUMO */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px; margin-bottom: 28px;
+    }
+    .card {
+      background: #1a1a2e; border-radius: 14px; padding: 20px;
+    }
+    .card .label { font-size: .8rem; color: #888; margin-bottom: 6px; }
+    .card .value { font-size: 1.6rem; font-weight: 700; color: #c9a84c; }
+    .card .sub   { font-size: .8rem; color: #666; margin-top: 4px; }
+
+    /* TABELA */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th { background: #111122; color: #888; padding: 10px 12px; text-align: left; }
+    td { padding: 10px 12px; border-bottom: 1px solid #1a1a2e; }
+    tr:hover td { background: #1a1a2e22; }
+
+    .badge {
+      padding: 3px 10px; border-radius: 20px; font-size: .75rem; font-weight: 700;
+    }
+    .badge-pendente  { background: #3a3a1a; color: #d9c95b; }
+    .badge-confirmado{ background: #1a3a1a; color: #5bd95b; }
+    .badge-cancelado { background: #3a1a1a; color: #d95b5b; }
+
+    /* BOTÕES */
+    .btn { padding: 7px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: .82rem; font-weight: 600; }
+    .btn-green  { background: #27ae60; color: #fff; }
+    .btn-red    { background: #c0392b; color: #fff; }
+    .btn-gold   { background: #c9a84c; color: #0d0d1a; }
+    .btn-gray   { background: #333; color: #ccc; }
+
+    /* FORM INLINE */
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
+    .form-row input, .form-row select {
+      padding: 9px 12px; background: #1a1a2e; color: #fff;
+      border: 1px solid #333; border-radius: 8px; font-size: .9rem;
+    }
+    .form-row label { font-size: .8rem; color: #888; display: block; margin-bottom: 4px; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: #000a; z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #1a1a2e; border-radius: 16px;
+      padding: 28px; width: 100%; max-width: 500px; max-height: 80vh; overflow-y: auto;
+    }
+    .modal h3 { font-size: 1.1rem; color: #c9a84c; margin-bottom: 16px; }
+    .modal input, .modal select {
+      width: 100%; padding: 10px 12px; background: #0d0d1a; color: #fff;
+      border: 1px solid #333; border-radius: 8px; font-size: .9rem; margin-bottom: 10px;
+    }
+    .modal label { font-size: .8rem; color: #888; display: block; margin-bottom: 4px; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 8px; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; }
+      .main { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <h2>🌹 Amakha Admin</h2>
+  <button class="nav-btn active" onclick="showSection('resumo', this)">📊 Resumo</button>
+  <button class="nav-btn" onclick="showSection('pedidos', this)">📦 Pedidos</button>
+  <button class="nav-btn" onclick="showSection('perfumes', this)">🌸 Perfumes</button>
+  <button class="nav-btn" onclick="showSection('kits', this)">🎁 Kits</button>
+  <button class="nav-btn" onclick="showSection('relatorios', this)">📈 Relatórios</button>
+  <button class="nav-btn" onclick="showSection('config', this)">⚙️ Config</button>
+  <a href="/admin/logout"><button class="logout">🚪 Sair</button></a>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- RESUMO -->
+  <section id="sec-resumo" class="section active">
+    <h2 class="page-title">📊 <span>Resumo</span></h2>
+    <div class="cards-grid" id="cards-resumo">
+      <div class="card"><div class="label">Carregando...</div></div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <canvas id="chart-vendas" height="80"></canvas>
+    </div>
+  </section>
+
+  <!-- PEDIDOS -->
+  <section id="sec-pedidos" class="section">
+    <h2 class="page-title">📦 <span>Pedidos</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Data</th><th>Cliente</th><th>Kit</th>
+            <th>Total</th><th>Status</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-pedidos"><tr><td colspan="7">Carregando...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PERFUMES -->
+  <section id="sec-perfumes" class="section">
+    <h2 class="page-title">🌸 <span>Perfumes</span></h2>
+    <div class="form-row">
+      <div>
+        <label>Nome</label>
+        <input type="text" id="novo-perf-nome" placeholder="Nome do perfume" style="width:280px" />
+      </div>
+      <div>
+        <label>Categoria</label>
+        <select id="novo-perf-cat">
+          <option value="masculino">Masculino</option>
+          <option value="feminino">Feminino</option>
+          <option value="unissex">Unissex</option>
+          <option value="infantil">Infantil</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="adicionarPerfume()">+ Adicionar</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Nome</th><th>Categoria</th><th>Ativo</th><th>Ações</th></tr></thead>
+        <tbody id="tbody-perfumes"><tr><td colspan="5">Carregando...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- KITS -->
+  <section id="sec-kits" class="section">
+    <h2 class="page-title">🎁 <span>Kits</span></h2>
+    <div class="form-row">
+      <div>
+        <label>Quantidade</label>
+        <input type="number" id="novo-kit-qtd" placeholder="Ex: 25" style="width:120px" />
+      </div>
+      <div>
+        <label>Preço (R$)</label>
+        <input type="number" id="novo-kit-preco" placeholder="Ex: 450.00" style="width:140px" step="0.01" />
+      </div>
+      <button class="btn btn-gold" onclick="adicionarKit()">+ Adicionar Kit</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Quantidade</th><th>Preço</th><th>Ativo</th><th>Ações</th></tr></thead>
+        <tbody id="tbody-kits"><tr><td colspan="4">Carregando...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RELATÓRIOS -->
+  <section id="sec-relatorios" class="section">
+    <h2 class="page-title">📈 <span>Relatórios</span></h2>
+    <div class="cards-grid" style="margin-bottom:24px">
+      <div class="card">
+        <canvas id="chart-kits" height="160"></canvas>
+      </div>
+      <div class="card">
+        <canvas id="chart-perfumes" height="160"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="sec-config" class="section">
+    <h2 class="page-title">⚙️ <span>Configurações</span></h2>
+    <div class="card" style="max-width:400px">
+      <div class="form-row" style="flex-direction:column;align-items:stretch">
+        <label>Número WhatsApp (com DDI, sem +)</label>
+        <input type="text" id="cfg-whatsapp" placeholder="5519984242807" />
+        <label style="margin-top:12px">Nova senha admin</label>
+        <input type="password" id="cfg-senha" placeholder="Deixe em branco para não alterar" />
+        <button class="btn btn-gold" style="margin-top:14px" onclick="salvarConfig()">💾 Salvar</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL ENTREGA -->
+<div class="modal-overlay" id="modal-entrega">
+  <div class="modal">
+    <h3>📦 Definir Entrega</h3>
+    <input type="hidden" id="modal-pedido-id" />
+    <label>Valor do Frete (R$)</label>
+    <input type="number" id="modal-frete" placeholder="0.00" step="0.01" />
+    <label>Tipo de Frete</label>
+    <input type="text" id="modal-tipo" placeholder="Ex: Correios PAC" />
+    <label>Observação</label>
+    <input type="text" id="modal-obs" placeholder="Ex: Postar amanhã" />
+    <label>Status</label>
+    <select id="modal-status">
+      <option value="">Manter atual</option>
+      <option value="pendente">Pendente</option>
+      <option value="confirmado">Confirmado</option>
+      <option value="cancelado">Cancelado</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn btn-gold" onclick="salvarEntrega()">Salvar</button>
+      <button class="btn btn-gray" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---- NAVEGAÇÃO ----
+  function showSection(id, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("sec-" + id).classList.add("active");
+    btn.classList.add("active");
+    if (id === "resumo")    carregarResumo();
+    if (id === "pedidos")   carregarPedidos();
+    if (id === "perfumes")  carregarPerfumes();
+    if (id === "kits")      carregarKits();
+    if (id === "relatorios")carregarRelatorios();
+    if (id === "config")    carregarConfig();
+  }
+
+  const fmt = v => "R$ " + parseFloat(v || 0).toFixed(2).replace(".", ",");
+
+  // ---- RESUMO ----
+  async function carregarResumo() {
+    const r = await fetch("/api/admin/relatorios/resumo").then(r => r.json());
+    document.getElementById("cards-resumo").innerHTML = `
+      <div class="card"><div class="label">Total geral</div><div class="value">${fmt(r.valor_total)}</div><div class="sub">${r.total_pedidos} pedidos</div></div>
+      <div class="card"><div class="label">Este mês</div><div class="value">${fmt(r.valor_mes)}</div><div class="sub">${r.pedidos_mes} pedidos</div></div>
+      <div class="card"><div class="label">Hoje</div><div class="value">${fmt(r.valor_hoje)}</div><div class="sub">${r.pedidos_hoje} pedidos</div></div>
+    `;
+    const periodo = await fetch("/api/admin/relatorios/vendas-por-periodo").then(r => r.json());
+    const ctx = document.getElementById("chart-vendas").getContext("2d");
+    if (window._chartVendas) window._chartVendas.destroy();
+    window._chartVendas = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: periodo.map(p => p.data),
+        datasets: [{ label: "Vendas (R$)", data: periodo.map(p => p.valor),
+          borderColor: "#c9a84c", backgroundColor: "#c9a84c22", tension: .3, fill: true }]
+      },
+      options: { plugins: { legend: { labels: { color: "#aaa" } } }, scales: {
+        x: { ticks: { color: "#666" }, grid: { color: "#1a1a2e" } },
+        y: { ticks: { color: "#666" }, grid: { color: "#1a1a2e" } }
+      }}
+    });
+  }
+
+  // ---- PEDIDOS ----
+  async function carregarPedidos() {
+    const pedidos = await fetch("/api/admin/pedidos").then(r => r.json());
+    const tbody = document.getElementById("tbody-pedidos");
+    if (!pedidos.length) { tbody.innerHTML = '<tr><td colspan="7" style="color:#555">Nenhum pedido ainda.</td></tr>'; return; }
+    tbody.innerHTML = pedidos.map(p => `
+      <tr>
+        <td>#${p.id}</td>
+        <td>${(p.created_at || "").substring(0,16)}</td>
+        <td>${p.cliente_nome || "—"}<br><small style="color:#666">${p.cliente_telefone || ""}</small></td>
+        <td>Kit ${p.kit_quantidade}</td>
+        <td>${fmt(p.valor_total)}</td>
+        <td><span class="badge badge-${p.status}">${p.status}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-gold" onclick="abrirModal(${p.id})">Entrega</button>
+          <button class="btn btn-green" onclick="mudarStatus(${p.id},'confirmado')">✔</button>
+          <button class="btn btn-red"   onclick="mudarStatus(${p.id},'cancelado')">✘</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function mudarStatus(id, status) {
+    await fetch(`/api/admin/pedidos/${id}/status`, {
+      method: "PUT", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ status })
+    });
+    carregarPedidos();
+  }
+
+  function abrirModal(id) {
+    document.getElementById("modal-pedido-id").value = id;
+    document.getElementById("modal-frete").value = "";
+    document.getElementById("modal-tipo").value = "";
+    document.getElementById("modal-obs").value = "";
+    document.getElementById("modal-status").value = "";
+    document.getElementById("modal-entrega").classList.add("open");
+  }
+  function fecharModal() { document.getElementById("modal-entrega").classList.remove("open"); }
+
+  async function salvarEntrega() {
+    const id = document.getElementById("modal-pedido-id").value;
+    await fetch(`/api/admin/pedidos/${id}/entrega`, {
+      method: "PUT", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        frete_valor: document.getElementById("modal-frete").value,
+        frete_tipo:  document.getElementById("modal-tipo").value,
+        observacao_entrega: document.getElementById("modal-obs").value,
+        status: document.getElementById("modal-status").value
+      })
+    });
+    fecharModal();
+    carregarPedidos();
+  }
+
+  // ---- PERFUMES ----
+  async function carregarPerfumes() {
+    const lista = await fetch("/api/admin/perfumes").then(r => r.json());
+    const tbody = document.getElementById("tbody-perfumes");
+    tbody.innerHTML = lista.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.nome}</td>
+        <td><span class="badge badge-${p.categoria === 'masculino' ? 'pendente' : p.categoria === 'feminino' ? 'cancelado' : 'confirmado'}">${p.categoria}</span></td>
+        <td>${p.ativo ? "✅" : "❌"}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-gray" onclick="togglePerfume(${p.id}, ${p.ativo})">${p.ativo ? "Desativar" : "Ativar"}</button>
+          <button class="btn btn-red" onclick="deletarPerfume(${p.id})">🗑</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function adicionarPerfume() {
+    const nome = document.getElementById("novo-perf-nome").value.trim();
+    const cat  = document.getElementById("novo-perf-cat").value;
+    if (!nome) { alert("Digite o nome do perfume."); return; }
+    await fetch("/api/admin/perfumes", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ nome, categoria: cat })
+    });
+    document.getElementById("novo-perf-nome").value = "";
+    carregarPerfumes();
+  }
+
+  async function togglePerfume(id, ativo) {
+    await fetch(`/api/admin/perfumes/${id}`, {
+      method: "PUT", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ ativo: ativo ? 0 : 1 })
+    });
+    carregarPerfumes();
+  }
+
+  async function deletarPerfume(id) {
+    if (!confirm("Remover este perfume?")) return;
+    await fetch(`/api/admin/perfumes/${id}`, { method: "DELETE" });
+    carregarPerfumes();
+  }
+
+  // ---- KITS ----
+  async function carregarKits() {
+    const kits = await fetch("/api/admin/kits").then(r => r.json());
+    const tbody = document.getElementById("tbody-kits");
+    const sorted = Object.entries(kits).sort((a,b) => parseInt(a[0]) - parseInt(b[0]));
+    tbody.innerHTML = sorted.map(([qtd, v]) => `
+      <tr>
+        <td>Kit ${qtd} perfumes</td>
+        <td>${fmt(v.preco)}</td>
+        <td>${v.ativo ? "✅" : "❌"}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-gray" onclick="toggleKit('${qtd}', ${v.ativo})">${v.ativo ? "Desativar" : "Ativar"}</button>
+          <button class="btn btn-red"  onclick="deletarKit('${qtd}')">🗑</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function adicionarKit() {
+    const qtd   = document.getElementById("novo-kit-qtd").value;
+    const preco = document.getElementById("novo-kit-preco").value;
+    if (!qtd || !preco) { alert("Preencha quantidade e preço."); return; }
+    await fetch("/api/admin/kits", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ quantidade: parseInt(qtd), preco: parseFloat(preco) })
+    });
+    document.getElementById("novo-kit-qtd").value = "";
+    document.getElementById("novo-kit-preco").value = "";
+    carregarKits();
+  }
+
+  async function toggleKit(qtd, ativo) {
+    await fetch(`/api/admin/kits/${qtd}`, {
+      method: "PUT", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ ativo: !ativo })
+    });
+    carregarKits();
+  }
+
+  async function deletarKit(qtd) {
+    if (!confirm(`Remover Kit ${qtd}?`)) return;
+    await fetch(`/api/admin/kits/${qtd}`, { method: "DELETE" });
+    carregarKits();
+  }
+
+  // ---- RELATÓRIOS ----
+  async function carregarRelatorios() {
+    const [kits, perfumes] = await Promise.all([
+      fetch("/api/admin/relatorios/kits-mais-vendidos").then(r => r.json()),
+      fetch("/api/admin/relatorios/perfumes-mais-vendidos").then(r => r.json())
+    ]);
+
+    const ctxK = document.getElementById("chart-kits").getContext("2d");
+    if (window._chartKits) window._chartKits.destroy();
+    window._chartKits = new Chart(ctxK, {
+      type: "bar",
+      data: {
+        labels: kits.map(k => `Kit ${k.kit_quantidade}`),
+        datasets: [{ label: "Vendidos", data: kits.map(k => k.quantidade_vendida),
+          backgroundColor: "#c9a84c88" }]
+      },
+      options: { plugins: { legend: { labels: { color: "#aaa" } }, title: { display: true, text: "Kits mais vendidos", color: "#c9a84c" } },
+        scales: { x: { ticks: { color: "#666" } }, y: { ticks: { color: "#666" } } } }
+    });
+
+    const top10 = perfumes.slice(0, 10);
+    const ctxP = document.getElementById("chart-perfumes").getContext("2d");
+    if (window._chartPerf) window._chartPerf.destroy();
+    window._chartPerf = new Chart(ctxP, {
+      type: "bar",
+      data: {
+        labels: top10.map(p => p.perfume.split(" ").slice(0,3).join(" ")),
+        datasets: [{ label: "Qtd vendida", data: top10.map(p => p.quantidade),
+          backgroundColor: "#5ba3d988" }]
+      },
+      options: { indexAxis: "y",
+        plugins: { legend: { labels: { color: "#aaa" } }, title: { display: true, text: "Top 10 Perfumes", color: "#5ba3d9" } },
+        scales: { x: { ticks: { color: "#666" } }, y: { ticks: { color: "#666", font: { size: 10 } } } } }
+    });
+  }
+
+  // ---- CONFIG ----
+  async function carregarConfig() {
+    const cfg = await fetch("/api/admin/config").then(r => r.json());
+    document.getElementById("cfg-whatsapp").value = cfg.whatsapp || "";
+  }
+
+  async function salvarConfig() {
+    const whatsapp = document.getElementById("cfg-whatsapp").value.trim();
+    const senha    = document.getElementById("cfg-senha").value.trim();
+    const body = { whatsapp };
+    if (senha) body.admin_password = senha;
+    await fetch("/api/admin/config", {
+      method: "PUT", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+    alert("Configurações salvas!");
+  }
+
+  // Init
+  carregarResumo();
+</script>
+
+</body>
+</html>

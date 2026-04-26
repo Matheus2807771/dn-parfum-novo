@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amakha Paris • Monte seu Kit</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0d0d1a; color: #fff; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 60px 8%;
+      gap: 40px;
+      background: linear-gradient(135deg, #0d0d1a 60%, #1a0a2e);
+    }
+    .hero-text { flex: 1; }
+    .hero-text h1 { font-size: 2.8rem; line-height: 1.2; margin-bottom: 20px; }
+    .hero-text h1 span { color: #c9a84c; }
+    .hero-text p { font-size: 1.1rem; color: #aaa; margin-bottom: 36px; max-width: 480px; }
+    .btn-primary {
+      display: inline-block;
+      background: #c9a84c;
+      color: #0d0d1a;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(201,168,76,.4); }
+
+    .hero-imgs {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 420px;
+    }
+    .hero-imgs .img-card {
+      background: #1a1a2e;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .hero-imgs .img-card.large {
+      grid-column: span 2;
+      grid-row: span 2;
+      font-size: 3.5rem;
+    }
+
+    /* BENEFÍCIOS */
+    .benefits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 60px 8%;
+      background: #111122;
+    }
+    .benefit-card {
+      background: #1a1a2e;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .benefit-card .icon { font-size: 2rem; margin-bottom: 12px; }
+    .benefit-card h3 { font-size: 1rem; margin-bottom: 8px; color: #c9a84c; }
+    .benefit-card p { font-size: .85rem; color: #888; }
+
+    /* COMO FUNCIONA */
+    .how {
+      padding: 60px 8%;
+      text-align: center;
+    }
+    .how h2 { font-size: 2rem; margin-bottom: 40px; }
+    .how h2 span { color: #c9a84c; }
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .step { max-width: 200px; }
+    .step .num {
+      width: 52px; height: 52px;
+      background: #c9a84c;
+      color: #0d0d1a;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .step p { font-size: .9rem; color: #aaa; }
+
+    /* CTA FINAL */
+    .cta {
+      background: linear-gradient(135deg, #1a0a2e, #0d0d1a);
+      padding: 80px 8%;
+      text-align: center;
+    }
+    .cta h2 { font-size: 2.2rem; margin-bottom: 16px; }
+    .cta h2 span { color: #c9a84c; }
+    .cta p { color: #aaa; margin-bottom: 36px; }
+
+    /* FOOTER */
+    footer {
+      background: #0a0a14;
+      text-align: center;
+      padding: 24px;
+      color: #555;
+      font-size: .85rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero { flex-direction: column; padding: 40px 6%; }
+      .hero-text h1 { font-size: 2rem; }
+      .hero-imgs { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Monte seu <span>Kit Amakha Paris</span><br>do seu jeito</h1>
+      <p>Escolha seus perfumes favoritos, misture fragrâncias masculinas, femininas, unissex e infantis e finalize diretamente no WhatsApp.</p>
+      <a href="/kit" class="btn-primary">Montar meu Kit agora</a>
+    </div>
+    <div class="hero-imgs">
+      <div class="img-card large">🌹</div>
+      <div class="img-card">🌿</div>
+      <div class="img-card">✨</div>
+      <div class="img-card">🍊</div>
+      <div class="img-card">🌸</div>
+    </div>
+  </section>
+
+  <!-- BENEFÍCIOS -->
+  <section class="benefits">
+    <div class="benefit-card">
+      <div class="icon">✨</div>
+      <h3>Mais de 40 fragrâncias</h3>
+      <p>Inspiradas nos perfumes mais vendidos do mundo.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">📦</div>
+      <h3>Kits personalizados</h3>
+      <p>Escolha quantidades e tipos conforme sua preferência.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">💬</div>
+      <h3>Compra rápida</h3>
+      <p>Finalize o pedido direto no WhatsApp.</p>
+    </div>
+    <div class="benefit-card">
+      <div class="icon">🚀</div>
+      <h3>Ideal para revenda</h3>
+      <p>Excelente custo-benefício para quem quer lucrar.</p>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="how">
+    <h2>Como <span>funciona?</span></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <p>Escolha o tamanho do seu kit (2, 5, 10, 15 ou mais perfumes)</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <p>Selecione as fragrâncias que você quer — filtre por masculino, feminino ou unissex</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <p>Preencha seus dados e endereço de entrega</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <p>Finalize no WhatsApp e aguarde a confirmação do frete</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta">
+    <h2>Pronto para montar<br>seu <span>kit perfeito?</span></h2>
+    <p>Mais de 40 fragrâncias disponíveis. Entrega para todo o Brasil.</p>
+    <a href="/kit" class="btn-primary">Quero montar meu Kit</a>
+  </section>
+
+  <footer>
+    &copy; 2024 Amakha Paris — Todos os direitos reservados
+  </footer>
+
+</body>
+</html>

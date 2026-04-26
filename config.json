@@ -1,0 +1,14 @@
+{
+  "whatsapp": "5519984242807",
+  "admin_password": "amakha2024",
+  "kits": {
+    "2":   {"preco": 49.90,   "ativo": true},
+    "5":   {"preco": 89.90,   "ativo": true},
+    "10":  {"preco": 179.90,  "ativo": true},
+    "15":  {"preco": 279.90,  "ativo": true},
+    "20":  {"preco": 369.90,  "ativo": true},
+    "30":  {"preco": 565.90,  "ativo": true},
+    "50":  {"preco": 819.90,  "ativo": true},
+    "100": {"preco": 1490.00, "ativo": true}
+  }
+}
